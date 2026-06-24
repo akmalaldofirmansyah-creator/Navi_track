@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navi Track - Sistem Monitoring Strategis KMFT UGM</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS untuk Ekspor Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            900: '#0B0F19',
+                            800: '#111827',
+                            700: '#1F2937'
+                        },
+                        neon: {
+                            blue: '#00F0FF',
+                            purple: '#9D00FF',
+                            green: '#39FF14',
+                            red: '#FF3131',
+                            orange: '#FF8C00'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #05070C;
+        }
+        .glow-box {
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+        }
+        .neon-text-blue {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1F2937;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #00F0FF;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col custom-scrollbar relative">
+
+    <!-- Notifikasi Toast Kustom -->
+    <div id="customToast" class="fixed bottom-5 right-5 bg-navy-800 border px-4 py-3 rounded-xl shadow-2xl hidden flex items-center gap-3 transition-all duration-300 transform translate-y-10 opacity-0 z-50 min-w-[280px]">
+        <div id="toastIconContainer" class="w-8 h-8 rounded-lg flex items-center justify-center">
+            <i id="toastIcon" class="text-lg"></i>
+        </div>
+        <div>
+            <h4 id="toastTitle" class="font-bold text-xs text-white uppercase tracking-wider">Notifikasi</h4>
+            <p id="toastMessage" class="text-xs text-slate-300 mt-0.5"></p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-navy-900/80 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-neon-purple to-neon-blue p-2 rounded-lg glow-box">
+                    <i class="fa-solid fa-compass text-navy-900 text-xl font-bold"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold tracking-widest text-neon-blue uppercase">Insource Divisi BEM KMFT</span>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        NAVI TRACK <span class="text-[10px] bg-neon-blue/20 text-neon-blue px-2 py-0.5 rounded font-mono">v1.2</span>
+                    </h1>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 text-sm text-slate-400">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-neon-green animate-pulse"></span>
+                <span>Sistem Monitoring Aktif</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Parameter Penjelasan Singkat Card -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-navy-900 border border-slate-800 p-5 rounded-2xl relative overflow-hidden group hover:border-neon-blue/50 transition-all duration-300">
+                <div class="absolute -right-6 -bottom-6 text-slate-800/10 text-7xl font-bold group-hover:scale-110 transition-transform duration-300">30%</div>
+                <div class="flex items-center space-x-3 mb-3">
+                    <div class="w-10 h-10 rounded-xl bg-neon-blue/10 flex items-center justify-center text-neon-blue">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <h3 class="font-bold text-white">Disiplin & Kehadiran</h3>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">Bobot 30%. Melacak tingkat kehadiran rapat, keaktifan absensi, dan ketepatan waktu pengumpulan berkas administratif.</p>
+            </div>
+            
+            <div class="bg-navy-900 border border-slate-800 p-5 rounded-2xl relative overflow-hidden group hover:border-neon-purple/50 transition-all duration-300">
+                <div class="absolute -right-6 -bottom-6 text-slate-800/10 text-7xl font-bold group-hover:scale-110 transition-transform duration-300">50%</div>
+                <div class="flex items-center space-x-3 mb-3">
+                    <div class="w-10 h-10 rounded-xl bg-neon-purple/10 flex items-center justify-center text-neon-purple">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                    <h3 class="font-bold text-white">Eksekusi & Performa</h3>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">Bobot 50%. Parameter inti pelacakan kualitas output tugas proker, ketepatan solusi, serta keaktifan koordinasi.</p>
+            </div>
+
+            <div class="bg-navy-900 border border-slate-800 p-5 rounded-2xl relative overflow-hidden group hover:border-neon-green/50 transition-all duration-300">
+                <div class="absolute -right-6 -bottom-6 text-slate-800/10 text-7xl font-bold group-hover:scale-110 transition-transform duration-300">20%</div>
+                <div class="flex items-center space-x-3 mb-3">
+                    <div class="w-10 h-10 rounded-xl bg-neon-green/10 flex items-center justify-center text-neon-green">
+                        <i class="fa-solid fa-hands-holding-child"></i>
+                    </div>
+                    <h3 class="font-bold text-white">Attitude & Kolaborasi</h3>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">Bobot 20%. Menilai etika berkomunikasi, kontribusi saat curah ide, kerja sama tim, dan inisiatif tanpa intervensi.</p>
+            </div>
+        </section>
+
+        <!-- Panel Kontrol & Form Input -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- Form Input -->
+            <div class="bg-navy-900 border border-slate-800 p-6 rounded-2xl glow-box flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus text-neon-blue"></i> Tambah / Update Subjek
+                    </h2>
+                    <p class="text-xs text-slate-400 mb-4">Input data pengurus untuk simulasi monitoring Navi Track.</p>
+                    
+                    <form id="trackForm" class="space-y-4" onsubmit="event.preventDefault();">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Nama Pengurus</label>
+                            <input type="text" id="subjectName" placeholder="Masukkan nama (cth: Subjek X)" class="w-full bg-navy-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-neon-blue focus:border-neon-blue" required>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Lembaga/Divisi</label>
+                                <select id="subjectLembaga" class="w-full bg-navy-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-neon-blue focus:border-neon-blue">
+                                    <option value="BEM FT">BEM FT</option>
+                                    <option value="HM PSDM">HM PSDM</option>
+                                    <option value="KM FT">KM FT</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Skor Disiplin (30%)</label>
+                                <input type="number" id="skorDisiplin" min="0" max="100" placeholder="1-100" class="w-full bg-navy-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-neon-blue focus:border-neon-blue" required>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Skor Performa (50%)</label>
+                                <input type="number" id="skorPerforma" min="0" max="100" placeholder="1-100" class="w-full bg-navy-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-neon-blue focus:border-neon-blue" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Skor Attitude (20%)</label>
+                                <input type="number" id="skorAttitude" min="0" max="100" placeholder="1-100" class="w-full bg-navy-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-neon-blue focus:border-neon-blue" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="pt-4 border-t border-slate-800/80 mt-4 flex flex-col gap-2">
+                    <button type="button" onclick="addSubject()" class="w-full bg-gradient-to-r from-neon-blue to-cyan-500 text-navy-900 font-bold text-sm py-2 px-4 rounded-lg hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-save"></i> Terapkan Nilai
+                    </button>
+                    <button type="button" onclick="generateMockData()" class="w-full border border-slate-700 hover:border-slate-500 text-slate-300 text-xs py-1.5 px-3 rounded-lg flex items-center justify-center gap-2 transition-all">
+                        <i class="fa-solid fa-dice"></i> Generate Data Acak (Mock)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ringkasan Statistik -->
+            <div class="bg-navy-900 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between lg:col-span-2">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-neon-purple"></i> Ringkasan Statistik Navi Track
+                        </h2>
+                        <span class="text-xs bg-slate-800 text-slate-400 px-2 py-1 rounded font-mono">Real-Time Kalkulasi</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-navy-800/50 border border-slate-800 p-4 rounded-xl">
+                            <span class="text-[10px] text-slate-400 font-semibold tracking-wider uppercase block">Total Diaudit</span>
+                            <span id="statTotal" class="text-2xl font-extrabold text-white">0</span>
+                            <span class="text-[10px] text-slate-500 block mt-1">Pengurus Aktif</span>
+                        </div>
+                        <div class="bg-navy-800/50 border border-slate-800 p-4 rounded-xl">
+                            <span class="text-[10px] text-neon-green font-semibold tracking-wider uppercase block">Sangat Memuaskan</span>
+                            <span id="statSangatMemuaskan" class="text-2xl font-extrabold text-neon-green">0</span>
+                            <span class="text-[10px] text-slate-500 block mt-1">Skor &ge; 85</span>
+                        </div>
+                        <div class="bg-navy-800/50 border border-slate-800 p-4 rounded-xl">
+                            <span class="text-[10px] text-neon-blue font-semibold tracking-wider uppercase block">Rata-Rata Kelas</span>
+                            <span id="statRataRata" class="text-2xl font-extrabold text-neon-blue">0</span>
+                            <span class="text-[10px] text-slate-500 block mt-1">Rata-rata Gabungan</span>
+                        </div>
+                        <div class="bg-navy-800/50 border border-slate-800 p-4 rounded-xl">
+                            <span class="text-[10px] text-neon-red font-semibold tracking-wider uppercase block">Perlu Evaluasi</span>
+                            <span id="statPerluEvaluasi" class="text-2xl font-extrabold text-neon-red">0</span>
+                            <span class="text-[10px] text-slate-500 block mt-1">Skor &lt; 50</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-navy-800/30 border border-slate-800/80 p-4 rounded-xl text-xs text-slate-400">
+                    <h4 class="font-bold text-slate-200 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-info-circle text-neon-blue"></i> Catatan Aturan Predikat:
+                    </h4>
+                    <ul class="list-disc pl-4 space-y-1 mt-1 text-[11px]">
+                        <li><strong class="text-neon-green">Sangat Memuaskan</strong>: Skor Akhir &ge; 85 (Direkomendasikan untuk penghargaan)</li>
+                        <li><strong class="text-neon-blue">Memuaskan</strong>: Skor Akhir 70 - 84</li>
+                        <li><strong class="text-neon-orange">Cukup</strong>: Skor Akhir 50 - 69</li>
+                        <li><strong class="text-neon-red">Perlu Evaluasi</strong>: Skor Akhir &lt; 50 (Butuh pendampingan khusus internal)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabel Kontrol -->
+        <section class="bg-navy-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 border-b border-slate-800 bg-navy-900/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-neon-blue"></i> Tabel Kontrol Navi Track
+                    </h2>
+                    <p class="text-xs text-slate-400">Tekan Ekspor untuk mengunduh versi Excel, data otomatis tersinkronisasi jika URL Sheets diset.</p>
+                </div>
+                <div class="flex items-center space-x-2 w-full sm:w-auto">
+                    <button onclick="exportToExcel()" class="bg-neon-green/10 hover:bg-neon-green/20 border border-neon-green/30 text-neon-green font-semibold text-xs px-4 py-2 rounded-lg flex items-center justify-center gap-2 transition-all w-full sm:w-auto active:scale-[0.98]">
+                        <i class="fa-solid fa-file-excel"></i> Ekspor ke Excel (.xlsx)
+                    </button>
+                    <button onclick="clearAllData()" class="border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200 font-semibold text-xs px-3 py-2 rounded-lg flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                        <i class="fa-solid fa-trash-can"></i> Bersihkan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabel Kontrol Container -->
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="min-w-full divide-y divide-slate-800 text-left" id="naviTable">
+                    <thead class="bg-navy-950 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                        <tr>
+                            <th class="px-6 py-4">No</th>
+                            <th class="px-6 py-4">Nama Pengurus</th>
+                            <th class="px-6 py-4">Lembaga</th>
+                            <th class="px-6 py-4 text-center">Disiplin (30%)</th>
+                            <th class="px-6 py-4 text-center">Performa (50%)</th>
+                            <th class="px-6 py-4 text-center">Attitude (20%)</th>
+                            <th class="px-6 py-4 text-center">Total Skor</th>
+                            <th class="px-6 py-4 text-center">Status Predikat</th>
+                            <th class="px-6 py-4 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 text-sm" id="tableBody">
+                        <!-- Data dimasukkan secara dinamis dengan Javascript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="emptyState" class="py-12 flex flex-col items-center justify-center text-slate-500 bg-navy-900/30">
+                <i class="fa-solid fa-folder-open text-4xl mb-3"></i>
+                <p class="text-sm font-medium">Belum ada data subjek.</p>
+                <p class="text-xs text-slate-600">Gunakan form di atas atau tekan tombol "Generate Data Acak" untuk memulai.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-navy-950 py-6 mt-12 text-center text-xs text-slate-500">
+        <p>&copy; 2026 Navi Track - Divisi Insource BEM KMFT UGM. Dioptimalkan untuk efisiensi kinerja organisasi.</p>
+    </footer>
+
+    <!-- Script Logika -->
+    <script>
+        // Array Data Utama
+        let dataSubjects = [];
+
+        // Hubungkan ke URL Apps Script milikmu agar ter-update otomatis di Google Sheets
+        const GOOGLE_SCRIPT_URL = ""; 
+
+        // Notifikasi Toast Kustom
+        function showToast(title, message, type = 'info') {
+            const toast = document.getElementById("customToast");
+            const toastIcon = document.getElementById("toastIcon");
+            const toastIconContainer = document.getElementById("toastIconContainer");
+            const toastTitle = document.getElementById("toastTitle");
+            const toastMessage = document.getElementById("toastMessage");
+
+            toastTitle.innerText = title;
+            toastMessage.innerText = message;
+            toast.classList.remove("hidden");
+
+            // Reset class gaya dasar
+            toast.className = "fixed bottom-5 right-5 bg-navy-800 border px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transition-all duration-300 z-50 min-w-[280px]";
+            toastIconContainer.className = "w-8 h-8 rounded-lg flex items-center justify-center";
+
+            if (type === 'success') {
+                toast.classList.add("border-neon-green/50");
+                toastIconContainer.classList.add("bg-neon-green/10", "text-neon-green");
+                toastIcon.className = "fa-solid fa-circle-check";
+            } else if (type === 'error') {
+                toast.classList.add("border-neon-red/50");
+                toastIconContainer.classList.add("bg-neon-red/10", "text-neon-red");
+                toastIcon.className = "fa-solid fa-circle-exclamation";
+            } else {
+                toast.classList.add("border-neon-blue/50");
+                toastIconContainer.classList.add("bg-neon-blue/10", "text-neon-blue");
+                toastIcon.className = "fa-solid fa-circle-info";
+            }
+
+            // Animasi masuk
+            setTimeout(() => {
+                toast.style.transform = "translateY(0)";
+                toast.style.opacity = "1";
+            }, 50);
+
+            // Sembunyikan setelah 3.5 detik
+            setTimeout(() => {
+                toast.style.transform = "translateY(10px)";
+                toast.style.opacity = "0";
+                setTimeout(() => {
+                    toast.classList.add("hidden");
+                }, 300);
+            }, 3500);
+        }
+
+        // Fungsi sinkronisasi data ke Google Sheets secara Real-Time
+        function syncToGoogleSheets() {
+            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.trim() === "" || GOOGLE_SCRIPT_URL.includes("URL_GOOGLE")) {
+                console.log("Sinkronisasi otomatis dilewati (URL Google Apps Script belum diset).");
+                return;
+            }
+            
+            showToast("Sinkronisasi", "Sedang mengunggah perubahan ke Google Sheets...", "info");
+
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors", 
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(dataSubjects)
+            })
+            .then(() => {
+                showToast("Berhasil", "Data berhasil disinkronkan ke Google Sheets!", "success");
+            })
+            .catch(err => {
+                console.error("Gagal sinkronisasi ke Google Sheets:", err);
+                showToast("Error Sinkron", "Gagal mengirim data ke Google Sheets.", "error");
+            });
+        }
+
+        // Inisialisasi Data Default saat load halaman
+        window.onload = function() {
+            dataSubjects = [
+                { id: 1, name: "Subjek X", lembaga: "BEM FT", disiplin: 90, performa: 85, attitude: 95 }
+            ];
+            renderTable();
+        }
+
+        // Memperbarui visual tabel & ringkasan statistik
+        function renderTable() {
+            const tbody = document.getElementById("tableBody");
+            const emptyState = document.getElementById("emptyState");
+            tbody.innerHTML = "";
+
+            if (dataSubjects.length === 0) {
+                emptyState.classList.remove("hidden");
+                updateStats();
+                return;
+            } else {
+                emptyState.classList.add("hidden");
+            }
+
+            dataSubjects.forEach((sub, idx) => {
+                const totalSkor = (sub.disiplin * 0.3) + (sub.performa * 0.5) + (sub.attitude * 0.2);
+                let predikat = "";
+                let styleBadge = "";
+
+                if (totalSkor >= 85) {
+                    predikat = "Sangat Memuaskan";
+                    styleBadge = "bg-neon-green/10 text-neon-green border-neon-green/30";
+                } else if (totalSkor >= 70) {
+                    predikat = "Memuaskan";
+                    styleBadge = "bg-neon-blue/10 text-neon-blue border-neon-blue/30";
+                } else if (totalSkor >= 50) {
+                    predikat = "Cukup";
+                    styleBadge = "bg-neon-orange/10 text-neon-orange border-neon-orange/30";
+                } else {
+                    predikat = "Perlu Evaluasi";
+                    styleBadge = "bg-neon-red/10 text-neon-red border-neon-red/30";
+                }
+
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-navy-800/30 transition-all";
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-mono text-slate-500">${idx + 1}</td>
+                    <td class="px-6 py-4 font-semibold text-white">${sub.name}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 rounded text-xs bg-slate-800 text-slate-300 border border-slate-700">${sub.lembaga}</span>
+                    </td>
+                    <td class="px-6 py-4 text-center font-mono font-medium">${sub.disiplin}</td>
+                    <td class="px-6 py-4 text-center font-mono font-medium">${sub.performa}</td>
+                    <td class="px-6 py-4 text-center font-mono font-medium">${sub.attitude}</td>
+                    <td class="px-6 py-4 text-center font-mono font-bold text-neon-blue">${totalSkor.toFixed(1)}</td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold border ${styleBadge}">
+                            ${predikat}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <button onclick="deleteSubject(${sub.id})" class="text-slate-500 hover:text-neon-red transition-all duration-200">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateStats();
+        }
+
+        // Perbarui kartu status metrik
+        function updateStats() {
+            if (dataSubjects.length === 0) {
+                document.getElementById("statTotal").innerText = "0";
+                document.getElementById("statSangatMemuaskan").innerText = "0";
+                document.getElementById("statRataRata").innerText = "0";
+                document.getElementById("statPerluEvaluasi").innerText = "0";
+                return;
+            }
+
+            const total = dataSubjects.length;
+            let totalNilaiGabungan = 0;
+            let sangatMemuaskanCount = 0;
+            let perluEvaluasiCount = 0;
+
+            dataSubjects.forEach(sub => {
+                const totalSkor = (sub.disiplin * 0.3) + (sub.performa * 0.5) + (sub.attitude * 0.2);
+                totalNilaiGabungan += totalSkor;
+                
+                if (totalSkor >= 85) sangatMemuaskanCount++;
+                if (totalSkor < 50) perluEvaluasiCount++;
+            });
+
+            const rataRata = totalNilaiGabungan / total;
+
+            document.getElementById("statTotal").innerText = total;
+            document.getElementById("statSangatMemuaskan").innerText = sangatMemuaskanCount;
+            document.getElementById("statRataRata").innerText = rataRata.toFixed(1);
+            document.getElementById("statPerluEvaluasi").innerText = perluEvaluasiCount;
+        }
+
+        // Tambah subjek baru lewat Form Input
+        function addSubject() {
+            const name = document.getElementById("subjectName").value;
+            const lembaga = document.getElementById("subjectLembaga").value;
+            const disiplin = parseFloat(document.getElementById("skorDisiplin").value);
+            const performa = parseFloat(document.getElementById("skorPerforma").value);
+            const attitude = parseFloat(document.getElementById("skorAttitude").value);
+
+            if (!name || isNaN(disiplin) || isNaN(performa) || isNaN(attitude)) {
+                showToast("Form Salah", "Harap isi semua kolom dengan benar!", "error");
+                return;
+            }
+
+            if (disiplin < 0 || disiplin > 100 || performa < 0 || performa > 100 || attitude < 0 || attitude > 100) {
+                showToast("Nilai Salah", "Skor nilai harus bernilai 0 - 100!", "error");
+                return;
+            }
+
+            const newSubject = {
+                id: Date.now(),
+                name: name,
+                lembaga: lembaga,
+                disiplin: disiplin,
+                performa: performa,
+                attitude: attitude
+            };
+
+            dataSubjects.push(newSubject);
+            renderTable();
+            showToast("Berhasil", `${name} ditambahkan ke daftar audit!`, "success");
+            syncToGoogleSheets();
+
+            // Reset Form input
+            document.getElementById("trackForm").reset();
+        }
+
+        // Hapus salah satu subjek
+        function deleteSubject(id) {
+            const index = dataSubjects.findIndex(sub => sub.id === id);
+            if (index !== -1) {
+                const name = dataSubjects[index].name;
+                dataSubjects.splice(index, 1);
+                renderTable();
+                showToast("Terhapus", `${name} telah dihapus dari daftar.`, "info");
+                syncToGoogleSheets();
+            }
+        }
+
+        // Kosongkan semua data
+        function clearAllData() {
+            if (dataSubjects.length === 0) return;
+            dataSubjects = [];
+            renderTable();
+            showToast("Dibersihkan", "Semua data monitoring berhasil dikosongkan.", "info");
+            syncToGoogleSheets();
+        }
+
+        // Hasilkan Data Mock Acak untuk pengujian
+        function generateMockData() {
+            const firstNames = ["Andi", "Budi", "Cahyo", "Dinda", "Erlangga", "Fajar", "Gita", "Hendra", "Indah", "Joko"];
+            const lastNames = ["Teknik", "Pratama", "Saputra", "Wijaya", "Kusuma", "Nugroho", "Sari", "Utami", "Hidayat"];
+            const lembagaOpts = ["BEM FT", "HM PSDM", "KM FT"];
+
+            for (let i = 0; i < 5; i++) {
+                const randomName = firstNames[Math.floor(Math.random() * firstNames.length)] + " " + lastNames[Math.floor(Math.random() * lastNames.length)];
+                const randomLembaga = lembagaOpts[Math.floor(Math.random() * lembagaOpts.length)];
+                const randomDisiplin = Math.floor(Math.random() * 51) + 50; // Skor 50-100
+                const randomPerforma = Math.floor(Math.random() * 51) + 50;
+                const randomAttitude = Math.floor(Math.random() * 51) + 50;
+
+                dataSubjects.push({
+                    id: Date.now() + i,
+                    name: randomName,
+                    lembaga: randomLembaga,
+                    disiplin: randomDisiplin,
+                    performa: randomPerforma,
+                    attitude: randomAttitude
+                });
+            }
+
+            renderTable();
+            showToast("Data Acak", "Berhasil menambahkan 5 data acak.", "success");
+            syncToGoogleSheets();
+        }
+
+        // Ekspor ke file Excel .xlsx asli
+        function exportToExcel() {
+            if (dataSubjects.length === 0) {
+                showToast("Gagal Ekspor", "Tidak ada data untuk diekspor ke Excel!", "error");
+                return;
+            }
+
+            // Header kolom Excel
+            const header = [
+                ["MONITORING NAVI TRACK - DEPARTEMEN INSOURCE BEM KMFT UGM"],
+                ["Laporan Evaluasi dan Rekam Jejak Pengurus Real-time"],
+                [],
+                ["No", "Nama Pengurus", "Lembaga/Divisi", "Skor Disiplin", "Skor Performa", "Skor Attitude", "Total Skor Akhir", "Status Predikat"]
+            ];
+
+            const rows = [];
+            dataSubjects.forEach((sub, idx) => {
+                const rowNum = 5 + idx; // Data Excel dimulai dari Baris ke-5
+                
+                // Formulasi logika otomatis Excel
+                const formulaTotal = `=(D${rowNum}*0.3)+(E${rowNum}*0.5)+(F${rowNum}*0.2)`;
+                const formulaPredikat = `=IF(G${rowNum}>=85, "Sangat Memuaskan", IF(G${rowNum}>=70, "Memuaskan", IF(G${rowNum}>=50, "Cukup", "Perlu Evaluasi")))`;
+
+                rows.push([
+                    idx + 1,
+                    sub.name,
+                    sub.lembaga,
+                    sub.disiplin,
+                    sub.performa,
+                    sub.attitude,
+                    { t: 'n', f: formulaTotal }, 
+                    { t: 's', f: formulaPredikat } 
+                ]);
+            });
+
+            // Kombinasikan data
+            const sheetData = [...header, ...rows];
+
+            // Inisialisasi berkas workbook Excel baru
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(sheetData);
+
+            // Pengaturan lebar kolom
+            ws["!cols"] = [
+                { wch: 6 },  
+                { wch: 25 }, 
+                { wch: 15 }, 
+                { wch: 15 }, 
+                { wch: 15 }, 
+                { wch: 15 }, 
+                { wch: 18 }, 
+                { wch: 22 }  
+            ];
+
+            // Menggabungkan judul di baris teratas
+            ws["!merges"] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } }
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, "NaviTrack_Audit");
+            
+            // Pengunduhan file otomatis
+            XLSX.writeFile(wb, "Navi_Track_Audit_KMFT_UGM.xlsx");
+            showToast("Ekspor Sukses", "File Excel berhasil diunduh ke perangkatmu!", "success");
+        }
+    </script>
+</body>
+</html>
